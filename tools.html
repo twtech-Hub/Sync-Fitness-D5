@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Center | SYNC Fitness Lab</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sync: {
+                            black: '#050505',
+                            dark: '#0B0C10',
+                            cyan: '#00E5FF',
+                            cyanHover: '#00B3CC',
+                            purple: '#B026FF',
+                            glass: 'rgba(255, 255, 255, 0.03)',
+                            glassBorder: 'rgba(0, 229, 255, 0.2)'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['"Rajdhani"', 'sans-serif'],
+                        data: ['"Orbitron"', 'sans-serif'],
+                        body: ['"Inter"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 15px rgba(0, 229, 255, 0.4)',
+                        'neon-purple': '0 0 15px rgba(176, 38, 255, 0.4)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #050505; color: #ffffff; font-family: 'Inter', sans-serif; overflow-x: hidden; cursor: crosshair; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Rajdhani', sans-serif; text-transform: uppercase; }
+        .data-text { font-family: 'Orbitron', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #00E5FF; border-radius: 10px; }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(0,229,255,0.02) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 16px;
+        }
+        .glass-panel:hover { border-color: rgba(0, 229, 255, 0.5); box-shadow: 0 0 20px rgba(0,229,255,0.1); }
+
+        /* Background Grid Pattern */
+        .cyber-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
+        }
+
+        /* Animations */
+        .fade-up { opacity: 0; transform: translateY(20px); transition: all 0.6s ease-out; }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+        /* Filter Tabs */
+        .tab-btn { transition: all 0.3s ease; }
+        .tab-btn.active { background: rgba(0, 229, 255, 0.1); border-color: #00E5FF; box-shadow: 0 0 15px rgba(0, 229, 255, 0.3); color: #00E5FF; }
+
+        /* Custom Input */
+        .cyber-input { background: rgba(0,0,0,0.5); border: 1px solid rgba(0, 229, 255, 0.3); color: #00E5FF; font-family: 'Orbitron', sans-serif;}
+        .cyber-input:focus { outline: none; border-color: #00E5FF; box-shadow: 0 0 10px rgba(0,229,255,0.3); }
+        .cyber-input::placeholder { color: rgba(0, 229, 255, 0.3); }
+        
+        .cyber-select { background: rgba(0,0,0,0.8); border: 1px solid rgba(0, 229, 255, 0.3); color: #00E5FF; font-family: 'Orbitron', sans-serif; cursor: pointer; }
+        .cyber-select:focus { outline: none; border-color: #00E5FF; box-shadow: 0 0 10px rgba(0,229,255,0.3); }
+
+        /* Panel Visibility */
+        .diag-panel { display: none; animation: fadeIn 0.4s ease-out forwards; }
+        .diag-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Toast */
+        #toast { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease; transform: translateY(100%); opacity: 0; }
+        #toast.show { transform: translateY(0); opacity: 1; }
+    </style>
+</head>
+<body class="selection:bg-sync-cyan selection:text-sync-black cyber-grid relative">
+
+    <div class="fixed top-1/4 right-0 w-[500px] h-[500px] bg-sync-cyan rounded-full mix-blend-screen filter blur-[200px] opacity-10 z-[-1] animate-pulse-slow"></div>
+    <div class="fixed bottom-0 left-0 w-96 h-96 bg-sync-purple rounded-full mix-blend-screen filter blur-[150px] opacity-10 z-[-1] animate-pulse-slow" style="animation-delay: 1.5s;"></div>
+
+    <div id="preloader" class="fixed inset-0 z-[100] bg-sync-black flex flex-col items-center justify-center transition-opacity duration-500">
+        <div class="text-sync-cyan text-4xl mb-4"><i class="fa-solid fa-server animate-pulse"></i></div>
+        <h2 class="text-4xl font-heading tracking-widest text-white mb-2">SYNC <span class="text-sync-cyan">LAB</span></h2>
+        <div id="matrix-text" class="data-text text-sync-cyan text-sm tracking-widest h-6">ACCESSING DATA CENTER...</div>
+        <div class="w-48 h-1 bg-sync-dark mt-4 rounded-full overflow-hidden">
+            <div class="h-full bg-sync-cyan w-0 transition-all duration-1000 ease-out" id="load-bar"></div>
+        </div>
+    </div>
+
+    <nav id="navbar" class="fixed w-full top-4 z-50 transition-all duration-300 px-4">
+        <div class="max-w-6xl mx-auto glass-panel px-6 py-3 flex justify-between items-center bg-sync-black/60">
+            <a href="index.html" class="text-2xl font-heading font-bold tracking-widest text-white flex items-center gap-2">
+                <i class="fa-solid fa-layer-group text-sync-cyan text-lg"></i> SYNC
+            </a>
+
+            <ul class="hidden lg:flex items-center gap-6 font-heading tracking-widest text-sm text-gray-300">
+                <li><a href="index.html" class="hover:text-sync-cyan transition-colors">DASHBOARD</a></li>
+                <li><a href="about.html" class="hover:text-sync-cyan transition-colors">THE LAB</a></li>
+                <li><a href="programs.html" class="hover:text-sync-cyan transition-colors">MODULES</a></li>
+                <li><a href="trainers.html" class="hover:text-sync-cyan transition-colors">BIO-HACKERS</a></li>
+                <li><a href="pricing.html" class="hover:text-sync-cyan transition-colors">TIERS</a></li>
+                <li><a href="schedule.html" class="hover:text-sync-cyan transition-colors">LIVE GRID</a></li>
+                <li><a href="tools.html" class="text-sync-cyan">DATA CENTER</a></li>
+            </ul>
+
+            <div class="flex items-center gap-4">
+                <a href="contact.html" class="hidden md:inline-flex items-center gap-2 bg-transparent border border-sync-cyan text-sync-cyan font-heading px-5 py-1.5 text-sm hover:bg-sync-cyan hover:text-sync-black transition-all shadow-neon-cyan rounded-md">
+                    <i class="fa-solid fa-fingerprint"></i> ACCESS PORT
+                </a>
+                <button id="mobile-menu-btn" class="lg:hidden text-2xl text-sync-cyan">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden absolute top-20 left-4 right-4 glass-panel bg-sync-black/95 flex-col items-center py-6 gap-4 font-heading text-xl shadow-2xl z-40 border border-sync-cyan/30">
+            <a href="index.html" class="hover:text-sync-cyan">DASHBOARD</a>
+            <a href="about.html" class="hover:text-sync-cyan">THE LAB</a>
+            <a href="programs.html" class="hover:text-sync-cyan">MODULES</a>
+            <a href="trainers.html" class="hover:text-sync-cyan">BIO-HACKERS</a>
+            <a href="pricing.html" class="hover:text-sync-cyan">TIERS</a>
+            <a href="schedule.html" class="hover:text-sync-cyan">LIVE GRID</a>
+            <a href="tools.html" class="text-sync-cyan">DATA CENTER</a>
+            <a href="contact.html" class="bg-sync-cyan text-sync-black px-8 py-2 mt-2 rounded-md">ACCESS PORT</a>
+        </div>
+    </nav>
+
+    <header class="relative pt-40 pb-20 min-h-[50vh] flex items-center justify-center overflow-hidden">
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10 fade-up">
+            <div class="inline-block bg-sync-cyan/10 text-sync-cyan border border-sync-cyan/30 px-4 py-1.5 rounded-full text-xs font-data tracking-[0.2em] mb-6">
+                <i class="fa-solid fa-calculator mr-1"></i> BIOMETRIC CALCULATORS
+            </div>
+            <h1 class="text-5xl md:text-7xl font-heading font-bold leading-tight mb-6">
+                THE DATA <span class="text-transparent bg-clip-text bg-gradient-to-r from-sync-cyan to-white">CENTER.</span>
+            </h1>
+            <p class="font-body text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">
+                Execute our open-source algorithms to calculate your baseline metrics. Precision programming starts with accurate data.
+            </p>
+        </div>
+    </header>
+
+    <section class="py-8 sticky top-24 z-40">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="glass-panel p-2 flex flex-wrap justify-center gap-2 max-w-fit mx-auto bg-sync-black/90">
+                <button onclick="switchDiag('bmi')" id="btn-bmi" class="tab-btn active text-gray-300 font-data text-xs tracking-widest px-6 py-2.5 rounded-xl border border-transparent hover:text-sync-cyan transition-all"><i class="fa-solid fa-weight-scale mr-2"></i> SYS_BMI</button>
+                <button onclick="switchDiag('tdee')" id="btn-tdee" class="tab-btn text-gray-300 font-data text-xs tracking-widest px-6 py-2.5 rounded-xl border border-transparent hover:text-sync-cyan transition-all"><i class="fa-solid fa-fire mr-2"></i> MACRO_ENGINE</button>
+                <button onclick="switchDiag('1rm')" id="btn-1rm" class="tab-btn text-gray-300 font-data text-xs tracking-widest px-6 py-2.5 rounded-xl border border-transparent hover:text-sync-cyan transition-all"><i class="fa-solid fa-dumbbell mr-2"></i> FORCE_1RM</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 min-h-[600px] relative z-10">
+        <div class="max-w-4xl mx-auto px-6">
+            
+            <div id="diag-bmi" class="diag-panel active fade-up">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-heading font-bold text-white mb-2">BODY MASS <span class="text-sync-cyan">INDEX</span></h2>
+                    <p class="font-body text-sm text-gray-400">Basic diagnostic algorithm to assess weight proportionality.</p>
+                </div>
+                
+                <div class="glass-panel p-8 md:p-12 border-sync-cyan/30 shadow-neon-cyan max-w-2xl mx-auto">
+                    <form id="calc-bmi" class="space-y-6">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block font-data text-[10px] text-gray-500 tracking-widest mb-2">HEIGHT (CM)</label>
+                                <input type="number" id="bmi-h" required class="w-full cyber-input px-4 py-3 rounded text-lg text-center" placeholder="175">
+                            </div>
+                            <div>
+                                <label class="block font-data text-[10px] text-gray-500 tracking-widest mb-2">WEIGHT (KG)</label>
+                                <input type="number" id="bmi-w" required class="w-full cyber-input px-4 py-3 rounded text-lg text-center" placeholder="70">
+                            </div>
+                        </div>
+                        <button type="submit" id="btn-submit-bmi" class="w-full bg-sync-cyan text-sync-black font-heading font-bold text-xl py-3 rounded hover:shadow-neon-cyan transition-shadow mt-4">
+                            RUN DIAGNOSTIC
+                        </button>
+                    </form>
+
+                    <div id="res-bmi" class="hidden mt-8 pt-8 border-t border-gray-800 text-center animate-[fadeIn_0.5s_ease-out]">
+                        <p class="font-data text-[10px] text-gray-500 tracking-widest mb-2">CALCULATED METRIC</p>
+                        <h4 class="text-6xl font-data font-bold text-white mb-2" id="out-bmi-val">00.0</h4>
+                        <div id="out-bmi-status" class="inline-block px-4 py-1 rounded text-xs font-data tracking-widest font-bold mt-2 border">STATUS</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="diag-tdee" class="diag-panel fade-up">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-heading font-bold text-white mb-2">METABOLIC <span class="text-sync-purple">ENGINE (TDEE)</span></h2>
+                    <p class="font-body text-sm text-gray-400">Mifflin-St Jeor equation to calculate your total daily caloric expenditure.</p>
+                </div>
+                
+                <div class="glass-panel p-8 md:p-12 border-sync-purple/30 shadow-neon-purple">
+                    <form id="calc-tdee" class="space-y-6">
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block font-data text-[10px] text-gray-500 tracking-widest mb-2">AGE</label>
+                                <input type="number" id="tdee-age" required class="w-full cyber-input px-4 py-3 rounded text-sm text-center" placeholder="25">
+                            </div>
+                            <div>
+                                <label class="block font-data text-[10px] text-gray-500 tracking-widest mb-2">GENDER</label>
+                                <select id="tdee-gen" class="w-full cyber-select px-4 py-3 rounded text-sm text-center">
+                                    <option value="m">MALE</option>
+                                    <option value="f">FEMALE</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-data text-[10px] text-gray-500 tracking-widest mb-2">WEIGHT (KG)</label>
+                                <input type="number" id="tdee-w" required class="w-full cyber-input px-4 py-3 rounded text-sm text-center" placeholder="75">
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block font-data text-[10px] text-gray-500 tracking-widest mb-2">HEIGHT (CM)</label>
+                                <input type="number" id="tdee-h" required class="w-full cyber-input px-4 py-3 rounded text-sm text-center" placeholder="175">
+                            </div>
+                            <div>
+                                <label class="block font-data text-[10px] text-gray-500 tracking-widest mb-2">ACTIVITY MULTIPLIER</label>
+                                <select id="tdee-act" class="w-full cyber-select px-4 py-3 rounded text-xs">
+                                    <option value="1.2">SEDENTARY (DESK JOB)</option>
+                                    <option value="1.375">LIGHT (TRAIN 1-3X/WK)</option>
+                                    <option value="1.55">MODERATE (TRAIN 4-5X/WK)</option>
+                                    <option value="1.725">HEAVY (TRAIN 6X/WK)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" id="btn-submit-tdee" class="w-full bg-sync-purple text-white font-heading font-bold text-xl py-3 rounded hover:shadow-neon-purple transition-shadow mt-4">
+                            COMPILE MACROS
+                        </button>
+                    </form>
+
+                    <div id="res-tdee" class="hidden mt-8 pt-8 border-t border-gray-800 animate-[fadeIn_0.5s_ease-out]">
+                        <div class="text-center mb-6">
+                            <p class="font-data text-[10px] text-gray-500 tracking-widest mb-2">BASE MAINTENANCE</p>
+                            <h4 class="text-5xl font-data font-bold text-white"><span id="out-tdee-maint">0</span> <span class="text-lg text-sync-purple">KCAL</span></h4>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div class="bg-sync-black p-4 rounded border border-sync-cyan/30">
+                                <p class="font-data text-[10px] text-sync-cyan tracking-widest mb-1">FAT LOSS (CUT)</p>
+                                <span class="text-2xl font-data text-white font-bold" id="out-tdee-cut">0</span>
+                            </div>
+                            <div class="bg-sync-black p-4 rounded border border-sync-purple/30">
+                                <p class="font-data text-[10px] text-sync-purple tracking-widest mb-1">MUSCLE GAIN (BULK)</p>
+                                <span class="text-2xl font-data text-white font-bold" id="out-tdee-bulk">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="diag-1rm" class="diag-panel fade-up">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-heading font-bold text-white mb-2">KINETIC FORCE <span class="text-sync-cyan">(1RM)</span></h2>
+                    <p class="font-body text-sm text-gray-400">Calculate your theoretical One-Rep Maximum to program training load percentages safely.</p>
+                </div>
+                
+                <div class="glass-panel p-8 md:p-12 border-sync-cyan/30 shadow-neon-cyan max-w-2xl mx-auto">
+                    <form id="calc-1rm" class="space-y-6">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block font-data text-[10px] text-gray-500 tracking-widest mb-2">LOAD LIFTED (KG)</label>
+                                <input type="number" id="rm-w" required class="w-full cyber-input px-4 py-3 rounded text-lg text-center" placeholder="100">
+                            </div>
+                            <div>
+                                <label class="block font-data text-[10px] text-gray-500 tracking-widest mb-2">REPS COMPLETED</label>
+                                <input type="number" id="rm-r" required max="12" class="w-full cyber-input px-4 py-3 rounded text-lg text-center" placeholder="5">
+                            </div>
+                        </div>
+                        <button type="submit" id="btn-submit-1rm" class="w-full bg-sync-cyan text-sync-black font-heading font-bold text-xl py-3 rounded hover:shadow-neon-cyan transition-shadow mt-4">
+                            CALCULATE MAX OUTPUT
+                        </button>
+                    </form>
+
+                    <div id="res-1rm" class="hidden mt-8 pt-8 border-t border-gray-800 text-center animate-[fadeIn_0.5s_ease-out]">
+                        <p class="font-data text-[10px] text-gray-500 tracking-widest mb-2">ESTIMATED 1-REP MAX</p>
+                        <h4 class="text-6xl font-data font-bold text-white mb-6"><span id="out-rm-max">0</span> <span class="text-2xl text-sync-cyan">KG</span></h4>
+                        
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="bg-sync-black py-3 rounded border border-gray-800">
+                                <span class="block font-data text-[10px] text-gray-500">90% LOAD</span>
+                                <span class="font-data text-white font-bold" id="out-rm-90">0</span>
+                            </div>
+                            <div class="bg-sync-black py-3 rounded border border-gray-800">
+                                <span class="block font-data text-[10px] text-gray-500">80% LOAD</span>
+                                <span class="font-data text-white font-bold" id="out-rm-80">0</span>
+                            </div>
+                            <div class="bg-sync-black py-3 rounded border border-gray-800">
+                                <span class="block font-data text-[10px] text-gray-500">70% LOAD</span>
+                                <span class="font-data text-white font-bold" id="out-rm-70">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="py-24 bg-sync-dark/50 border-y border-gray-900 relative z-10">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+            <div class="fade-up relative glass-panel p-2">
+                <img src="https://images.unsplash.com/photo-1547592180-85f173990554?q=80&w=800" class="w-full h-[400px] object-cover rounded-xl opacity-70 mix-blend-luminosity">
+                <div class="absolute inset-0 bg-gradient-to-t from-sync-dark via-transparent to-transparent"></div>
+            </div>
+            <div class="fade-up" style="transition-delay: 0.2s;">
+                <p class="font-data text-sync-cyan text-xs tracking-[0.3em] mb-2">LOCAL CONTEXT</p>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-white mb-6">THE DHAKA <span class="text-sync-cyan">ALGORITHM.</span></h2>
+                <p class="font-body text-gray-400 leading-relaxed mb-6">
+                    Fitness algorithms often assume Western diets. At SYNC, we map your caloric outputs around the reality of living in Bangladesh. You don't have to give up deshi food; you just need to measure it.
+                </p>
+                <ul class="space-y-4 font-body text-sm text-gray-300">
+                    <li class="flex items-start gap-3"><i class="fa-solid fa-bowl-rice text-sync-cyan mt-1"></i> <strong>White Rice Logic:</strong> We program your highest carbohydrate intake right before your VR_SPIN or IRON_BASE modules for max glycogen utilization.</li>
+                    <li class="flex items-start gap-3"><i class="fa-solid fa-fish text-sync-cyan mt-1"></i> <strong>Local Proteins:</strong> Diet plans leverage local, high-bioavailability proteins like Ruhi, Pangash, and Deshi eggs.</li>
+                    <li class="flex items-start gap-3"><i class="fa-solid fa-fire text-sync-cyan mt-1"></i> <strong>The Biryani Buffer:</strong> We teach you how to bank calories so you can attend weekend events in Gulshan without breaking your weekly deficit.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 relative z-10">
+        <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-8">
+            <div class="glass-panel p-8 fade-up hover:border-sync-cyan transition-colors">
+                <i class="fa-brands fa-bluetooth-b text-4xl text-sync-cyan mb-6"></i>
+                <h3 class="font-heading font-bold text-2xl text-white mb-2">WEARABLE INTEGRATION</h3>
+                <p class="font-body text-sm text-gray-400 leading-relaxed">
+                    The SYNC OS natively pairs with Apple Watch, Garmin, and Whoop. Broadcast your live heart rate directly to the studio HUD during HIIT modules and automatically log your session data to your Apple Health or Google Fit ecosystem.
+                </p>
+            </div>
+            <div class="glass-panel p-8 fade-up hover:border-sync-purple transition-colors" style="transition-delay: 0.1s;">
+                <i class="fa-solid fa-shield-halved text-4xl text-sync-purple mb-6"></i>
+                <h3 class="font-heading font-bold text-2xl text-white mb-2">DATA ENCRYPTION</h3>
+                <p class="font-body text-sm text-gray-400 leading-relaxed">
+                    Your biometrics are yours. All data generated from our InBody 570 scanners and your connected wearables are stored on secure, encrypted AWS servers. We never sell or share your biometric profiles with third parties.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 relative z-10 overflow-hidden border-t border-gray-900">
+        <div class="absolute right-0 top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-sync-purple/10 rounded-full blur-[150px] pointer-events-none"></div>
+        <div class="max-w-5xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center relative z-10">
+            <div class="fade-up">
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-white mb-4">EXPORT YOUR <span class="text-sync-purple">BIO-DATA</span></h2>
+                <p class="font-body text-gray-400 mb-8 leading-relaxed">
+                    Don't know what to do with your TDEE or 1RM numbers? Submit your parameters to our Bio-Hackers. We will process your data and email you a free, custom 7-day startup protocol.
+                </p>
+                <div class="glass-panel p-4 border-l-2 border-sync-purple border-y-0 border-r-0 rounded-none bg-transparent">
+                    <p class="font-data text-xs text-sync-purple tracking-widest"><i class="fa-solid fa-terminal mr-2"></i> SYSTEM READY TO RECEIVE INPUT</p>
+                </div>
+            </div>
+            
+            <div class="glass-panel p-8 md:p-10 border-sync-purple/30 shadow-neon-purple relative fade-up" style="transition-delay: 0.2s;">
+                
+                <div id="form-loader" class="hidden absolute inset-0 bg-sync-black/95 backdrop-blur z-20 flex flex-col items-center justify-center rounded-2xl">
+                    <i class="fa-solid fa-circle-notch text-5xl text-sync-purple animate-spin mb-4"></i>
+                    <p class="font-data text-sm tracking-widest text-sync-purple">ENCRYPTING & TRANSMITTING...</p>
+                </div>
+
+                <form id="export-form" class="space-y-4">
+                    <div>
+                        <label class="block font-data text-[10px] text-gray-500 tracking-widest mb-1">CALLSIGN (NAME)</label>
+                        <input type="text" required class="w-full cyber-input p-3 rounded text-sm" placeholder="Arian Rahman">
+                    </div>
+                    <div>
+                        <label class="block font-data text-[10px] text-gray-500 tracking-widest mb-1">SECURE COMMS (EMAIL)</label>
+                        <input type="email" required class="w-full cyber-input p-3 rounded text-sm" placeholder="user@network.com">
+                    </div>
+                    <div>
+                        <label class="block font-data text-[10px] text-gray-500 tracking-widest mb-1">PRIMARY DIRECTIVE</label>
+                        <select required class="w-full cyber-select p-3 rounded text-sm">
+                            <option value="" disabled selected>Select Goal...</option>
+                            <option>Fat Loss (Caloric Deficit)</option>
+                            <option>Hypertrophy (Muscle Gain)</option>
+                            <option>Max Strength (Powerlifting)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-sync-purple text-white font-heading font-bold text-xl py-3 rounded hover:shadow-neon-purple transition-shadow mt-2 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> TRANSMIT TO LAB
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-sync-cyan text-sync-black text-center relative z-10">
+        <div class="max-w-3xl mx-auto px-6 fade-up">
+            <i class="fa-solid fa-mobile-screen-button text-6xl mb-6"></i>
+            <h2 class="text-4xl md:text-5xl font-heading font-bold mb-4">POCKET <span class="text-white">COMMAND</span></h2>
+            <p class="font-body font-medium opacity-80 mb-8 max-w-xl mx-auto">
+                Stop using browser calculators. Download the SYNC App to save your metrics natively, update your 1RM on the fly, and track your daily water intake.
+            </p>
+            <div class="flex justify-center gap-4">
+                <a href="#" class="bg-sync-black text-white px-6 py-3 rounded-md font-heading font-bold flex items-center gap-2 hover:bg-gray-900 transition"><i class="fa-brands fa-apple text-xl"></i> IOS APP</a>
+                <a href="#" class="bg-transparent border-2 border-sync-black text-sync-black px-6 py-3 rounded-md font-heading font-bold flex items-center gap-2 hover:bg-sync-black hover:text-white transition"><i class="fa-brands fa-google-play text-lg"></i> ANDROID</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-sync-black pt-16 pb-8 border-t border-gray-900 text-white font-body relative z-20">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+            <div>
+                <a href="index.html" class="text-2xl font-heading font-bold tracking-widest text-white flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-layer-group text-sync-cyan"></i> SYNC<span class="text-sync-cyan">.</span>
+                </a>
+                <p class="text-gray-500 text-xs leading-relaxed mb-6 font-data tracking-wide">
+                    The future of fitness in Bangladesh. Integrating biomechanics, data analytics, and premium hardware.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="text-gray-500 hover:text-sync-cyan transition"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-sync-purple transition"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-white transition"><i class="fa-brands fa-x-twitter"></i></a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="font-heading font-bold text-lg mb-4 text-sync-cyan">SITEMAP</h4>
+                <ul class="space-y-2 text-sm text-gray-400 font-data tracking-wider text-xs">
+                    <li><a href="about.html" class="hover:text-sync-cyan transition">_THE LAB</a></li>
+                    <li><a href="programs.html" class="hover:text-sync-cyan transition">_MODULES</a></li>
+                    <li><a href="trainers.html" class="hover:text-sync-cyan transition">_BIO-HACKERS</a></li>
+                    <li><a href="pricing.html" class="hover:text-sync-cyan transition">_TIERS</a></li>
+                    <li><a href="tools.html" class="text-sync-cyan transition">_DATA CENTER</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-heading font-bold text-lg mb-4 text-sync-purple">LOCATIONS</h4>
+                <ul class="space-y-4 text-sm text-gray-400">
+                    <li>
+                        <span class="font-bold text-white block font-heading tracking-widest">BANANI HQ</span>
+                        <span class="text-xs">Road 11, Block E<br>Banani, Dhaka</span>
+                    </li>
+                    <li>
+                        <span class="font-bold text-white block font-heading tracking-widest">GULSHAN HUB</span>
+                        <span class="text-xs">Gulshan Avenue<br>Gulshan 2, Dhaka</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-heading font-bold text-lg mb-4">COMMS</h4>
+                <ul class="space-y-3 text-sm text-gray-400 font-data tracking-wider text-xs">
+                    <li><i class="fa-solid fa-phone text-sync-cyan w-4"></i> +880 1711 000000</li>
+                    <li><i class="fa-solid fa-envelope text-sync-purple w-4"></i> link@syncfit.bd</li>
+                    <li><i class="fa-solid fa-clock text-white w-4"></i> 24/7 NFC ACCESS</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 border-t border-gray-900 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p class="font-data text-[10px] text-gray-600 tracking-widest uppercase">SYS_VER 1.0.4 &copy; 2026 SYNC FITNESS LAB BD.</p>
+            <div class="flex gap-4 font-data text-[10px] text-gray-600 tracking-widest">
+                <a href="#" class="hover:text-white transition">PRIVACY</a>
+                <a href="#" class="hover:text-white transition">TERMS</a>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast" class="fixed bottom-6 right-6 glass-panel border-sync-purple text-white px-6 py-4 font-data text-xs tracking-widest z-[150] shadow-neon-purple flex items-center gap-3">
+        <i class="fa-solid fa-paper-plane text-sync-purple animate-pulse"></i>
+        <span>DATA TRANSMITTED TO ANALYSTS.</span>
+    </div>
+
+    <div id="cursor-glow" class="hidden md:block fixed w-6 h-6 bg-sync-cyan rounded-full mix-blend-screen filter blur-[8px] pointer-events-none z-[999] transform -translate-x-1/2 -translate-y-1/2 transition-transform duration-75 ease-out"></div>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        document.addEventListener('mousedown', () => cursor.style.transform = 'translate(-50%, -50%) scale(1.5)');
+        document.addEventListener('mouseup', () => cursor.style.transform = 'translate(-50%, -50%) scale(1)');
+
+        // Preloader
+        window.addEventListener('load', () => {
+            const bar = document.getElementById('load-bar');
+            setTimeout(() => { bar.style.width = '100%'; }, 200);
+            setTimeout(() => {
+                const preloader = document.getElementById('preloader');
+                preloader.style.opacity = '0';
+                setTimeout(() => preloader.style.display = 'none', 500);
+            }, 1000);
+        });
+
+        // Sticky Navbar
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.firstElementChild.classList.add('bg-sync-black/90', 'shadow-neon-cyan');
+                navbar.firstElementChild.classList.remove('bg-sync-black/60');
+            } else {
+                navbar.firstElementChild.classList.remove('bg-sync-black/90', 'shadow-neon-cyan');
+                navbar.firstElementChild.classList.add('bg-sync-black/60');
+            }
+        });
+
+        // Mobile Menu
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            mobileMenu.classList.toggle('flex');
+            const icon = mobileBtn.querySelector('i');
+            icon.classList.toggle('fa-bars-staggered');
+            icon.classList.toggle('fa-xmark');
+        });
+
+        // Fade-Up Observer
+        const fadeElements = document.querySelectorAll('.fade-up');
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        fadeElements.forEach(el => scrollObserver.observe(el));
+
+        // Tab Switching Logic
+        function switchDiag(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(t => {
+                t.classList.remove('active', 'border-sync-cyan', 'bg-sync-cyan/10', 'text-sync-cyan', 'shadow-[0_0_15px_rgba(0,229,255,0.3)]');
+                t.classList.add('border-transparent', 'text-gray-300');
+            });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.remove('border-transparent', 'text-gray-300');
+            activeBtn.classList.add('active', 'border-sync-cyan', 'bg-sync-cyan/10', 'text-sync-cyan', 'shadow-[0_0_15px_rgba(0,229,255,0.3)]');
+
+            document.querySelectorAll('.diag-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(`diag-${tabId}`).classList.add('active');
+        }
+
+        // --- CALCULATOR LOGIC ---
+
+        // 1. BMI Logic
+        document.getElementById('calc-bmi').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-bmi');
+            const ogText = btn.innerText;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> PROCESSING`;
+            
+            setTimeout(() => {
+                const h = parseFloat(document.getElementById('bmi-h').value) / 100;
+                const w = parseFloat(document.getElementById('bmi-w').value);
+                
+                if (h > 0 && w > 0) {
+                    const bmi = (w / (h * h)).toFixed(1);
+                    document.getElementById('out-bmi-val').innerText = bmi;
+                    
+                    const stat = document.getElementById('out-bmi-status');
+                    if (bmi < 18.5) {
+                        stat.innerText = "UNDERWEIGHT";
+                        stat.className = "inline-block px-4 py-1 rounded text-xs font-data tracking-widest font-bold mt-2 border border-yellow-500 text-yellow-500 bg-yellow-500/10";
+                    } else if (bmi < 24.9) {
+                        stat.innerText = "OPTIMAL";
+                        stat.className = "inline-block px-4 py-1 rounded text-xs font-data tracking-widest font-bold mt-2 border border-green-400 text-green-400 bg-green-400/10";
+                    } else if (bmi < 29.9) {
+                        stat.innerText = "OVERWEIGHT";
+                        stat.className = "inline-block px-4 py-1 rounded text-xs font-data tracking-widest font-bold mt-2 border border-orange-500 text-orange-500 bg-orange-500/10";
+                    } else {
+                        stat.innerText = "OBESE";
+                        stat.className = "inline-block px-4 py-1 rounded text-xs font-data tracking-widest font-bold mt-2 border border-red-500 text-red-500 bg-red-500/10";
+                    }
+                    
+                    document.getElementById('res-bmi').classList.remove('hidden');
+                }
+                btn.innerText = ogText;
+            }, 600);
+        });
+
+        // 2. TDEE Logic
+        document.getElementById('calc-tdee').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-tdee');
+            const ogText = btn.innerText;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> COMPILING`;
+            
+            setTimeout(() => {
+                const age = parseInt(document.getElementById('tdee-age').value);
+                const gen = document.getElementById('tdee-gen').value;
+                const w = parseFloat(document.getElementById('tdee-w').value);
+                const h = parseFloat(document.getElementById('tdee-h').value);
+                const act = parseFloat(document.getElementById('tdee-act').value);
+                
+                if (age && w && h) {
+                    let bmr = gen === 'm' ? (10 * w) + (6.25 * h) - (5 * age) + 5 : (10 * w) + (6.25 * h) - (5 * age) - 161;
+                    const tdee = Math.round(bmr * act);
+                    
+                    document.getElementById('out-tdee-maint').innerText = tdee;
+                    document.getElementById('out-tdee-cut').innerText = tdee - 500;
+                    document.getElementById('out-tdee-bulk').innerText = tdee + 300;
+                    
+                    document.getElementById('res-tdee').classList.remove('hidden');
+                }
+                btn.innerText = ogText;
+            }, 600);
+        });
+
+        // 3. 1RM Logic
+        document.getElementById('calc-1rm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-1rm');
+            const ogText = btn.innerText;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> CALCULATING`;
+            
+            setTimeout(() => {
+                const w = parseFloat(document.getElementById('rm-w').value);
+                const r = parseInt(document.getElementById('rm-r').value);
+                
+                if (w > 0 && r > 0) {
+                    let max = Math.round(r > 1 ? w * (1 + (r / 30)) : w);
+                    
+                    document.getElementById('out-rm-max').innerText = max;
+                    document.getElementById('out-rm-90').innerText = Math.round(max * 0.90) + " KG";
+                    document.getElementById('out-rm-80').innerText = Math.round(max * 0.80) + " KG";
+                    document.getElementById('out-rm-70').innerText = Math.round(max * 0.70) + " KG";
+                    
+                    document.getElementById('res-1rm').classList.remove('hidden');
+                }
+                btn.innerText = ogText;
+            }, 600);
+        });
+
+        // Form Submission & Toast Logic
+        document.getElementById('export-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const form = this;
+            const loader = document.getElementById('form-loader');
+            const btn = form.querySelector('button[type="submit"]');
+            
+            loader.classList.remove('hidden');
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                form.reset();
+                btn.disabled = false;
+                
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 4000);
+                
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio-Hackers | SYNC Fitness Lab</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sync: {
+                            black: '#050505',
+                            dark: '#0B0C10',
+                            cyan: '#00E5FF',
+                            cyanHover: '#00B3CC',
+                            purple: '#B026FF',
+                            glass: 'rgba(255, 255, 255, 0.03)',
+                            glassBorder: 'rgba(0, 229, 255, 0.2)'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['"Rajdhani"', 'sans-serif'],
+                        data: ['"Orbitron"', 'sans-serif'],
+                        body: ['"Inter"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 15px rgba(0, 229, 255, 0.4)',
+                        'neon-purple': '0 0 15px rgba(176, 38, 255, 0.4)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #050505; color: #ffffff; font-family: 'Inter', sans-serif; overflow-x: hidden; cursor: crosshair; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Rajdhani', sans-serif; text-transform: uppercase; }
+        .data-text { font-family: 'Orbitron', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #00E5FF; border-radius: 10px; }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(0,229,255,0.02) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 16px;
+        }
+        .glass-panel:hover { border-color: rgba(0, 229, 255, 0.5); box-shadow: 0 0 20px rgba(0,229,255,0.1); }
+
+        /* Background Grid Pattern */
+        .cyber-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
+        }
+
+        /* Animations */
+        .fade-up { opacity: 0; transform: translateY(20px); transition: all 0.6s ease-out; }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+        /* Filter Tabs */
+        .filter-btn { transition: all 0.3s ease; }
+        .filter-btn.active { background: rgba(176, 38, 255, 0.1); border-color: #B026FF; box-shadow: 0 0 15px rgba(176, 38, 255, 0.3); color: #B026FF; }
+
+        /* Modal Animation */
+        #pt-modal { transition: opacity 0.3s ease, visibility 0.3s ease; }
+        #pt-modal.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        #pt-modal.flex { opacity: 1; visibility: visible; pointer-events: auto; }
+
+        /* Custom Input */
+        .cyber-input { background: rgba(0,0,0,0.5); border: 1px solid rgba(0, 229, 255, 0.3); color: #00E5FF; font-family: 'Orbitron', sans-serif;}
+        .cyber-input:focus { outline: none; border-color: #00E5FF; box-shadow: 0 0 10px rgba(0,229,255,0.3); }
+        .cyber-input::placeholder { color: rgba(0, 229, 255, 0.3); }
+
+        /* Accordion transition */
+        .accordion-content { transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out; max-height: 0; opacity: 0; overflow: hidden; }
+        .accordion-content.open { max-height: 250px; opacity: 1; }
+
+        /* Toast */
+        #toast { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease; transform: translateY(100%); opacity: 0; }
+        #toast.show { transform: translateY(0); opacity: 1; }
+    </style>
+</head>
+<body class="selection:bg-sync-cyan selection:text-sync-black cyber-grid relative">
+
+    <div class="fixed top-1/4 right-0 w-[500px] h-[500px] bg-sync-purple rounded-full mix-blend-screen filter blur-[200px] opacity-20 z-[-1] animate-pulse-slow"></div>
+    <div class="fixed bottom-0 left-0 w-96 h-96 bg-sync-cyan rounded-full mix-blend-screen filter blur-[150px] opacity-10 z-[-1] animate-pulse-slow" style="animation-delay: 1s;"></div>
+
+    <div id="preloader" class="fixed inset-0 z-[100] bg-sync-black flex flex-col items-center justify-center transition-opacity duration-500">
+        <div class="text-sync-purple text-4xl mb-4"><i class="fa-solid fa-users-viewfinder animate-pulse"></i></div>
+        <h2 class="text-4xl font-heading tracking-widest text-white mb-2">SYNC <span class="text-sync-purple">LAB</span></h2>
+        <div id="matrix-text" class="data-text text-sync-cyan text-sm tracking-widest h-6">COMPILING ROSTER...</div>
+        <div class="w-48 h-1 bg-sync-dark mt-4 rounded-full overflow-hidden">
+            <div class="h-full bg-sync-purple w-0 transition-all duration-1000 ease-out" id="load-bar"></div>
+        </div>
+    </div>
+
+    <nav id="navbar" class="fixed w-full top-4 z-50 transition-all duration-300 px-4">
+        <div class="max-w-6xl mx-auto glass-panel px-6 py-3 flex justify-between items-center bg-sync-black/60">
+            <a href="index.html" class="text-2xl font-heading font-bold tracking-widest text-white flex items-center gap-2">
+                <i class="fa-solid fa-layer-group text-sync-cyan text-lg"></i> SYNC
+            </a>
+
+            <ul class="hidden lg:flex items-center gap-6 font-heading tracking-widest text-sm text-gray-300">
+                <li><a href="index.html" class="hover:text-sync-cyan transition-colors">DASHBOARD</a></li>
+                <li><a href="about.html" class="hover:text-sync-cyan transition-colors">THE LAB</a></li>
+                <li><a href="programs.html" class="hover:text-sync-cyan transition-colors">MODULES</a></li>
+                <li><a href="trainers.html" class="text-sync-cyan">BIO-HACKERS</a></li>
+                <li><a href="pricing.html" class="hover:text-sync-cyan transition-colors">TIERS</a></li>
+                <li><a href="schedule.html" class="hover:text-sync-cyan transition-colors">LIVE GRID</a></li>
+                <li><a href="tools.html" class="hover:text-sync-cyan transition-colors">DATA CENTER</a></li>
+            </ul>
+
+            <div class="flex items-center gap-4">
+                <a href="contact.html" class="hidden md:inline-flex items-center gap-2 bg-transparent border border-sync-cyan text-sync-cyan font-heading px-5 py-1.5 text-sm hover:bg-sync-cyan hover:text-sync-black transition-all shadow-neon-cyan rounded-md">
+                    <i class="fa-solid fa-fingerprint"></i> ACCESS PORT
+                </a>
+                <button id="mobile-menu-btn" class="lg:hidden text-2xl text-sync-cyan">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden absolute top-20 left-4 right-4 glass-panel bg-sync-black/95 flex-col items-center py-6 gap-4 font-heading text-xl shadow-2xl z-40 border border-sync-cyan/30">
+            <a href="index.html" class="hover:text-sync-cyan">DASHBOARD</a>
+            <a href="about.html" class="hover:text-sync-cyan">THE LAB</a>
+            <a href="programs.html" class="hover:text-sync-cyan">MODULES</a>
+            <a href="trainers.html" class="text-sync-cyan">BIO-HACKERS</a>
+            <a href="pricing.html" class="hover:text-sync-cyan">TIERS</a>
+            <a href="schedule.html" class="hover:text-sync-cyan">LIVE GRID</a>
+            <a href="tools.html" class="hover:text-sync-cyan">DATA CENTER</a>
+            <a href="contact.html" class="bg-sync-cyan text-sync-black px-8 py-2 mt-2 rounded-md">ACCESS PORT</a>
+        </div>
+    </nav>
+
+    <header class="relative pt-40 pb-20 min-h-[60vh] flex items-center justify-center overflow-hidden">
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10 fade-up">
+            <div class="inline-block bg-sync-purple/10 text-sync-purple border border-sync-purple/30 px-4 py-1.5 rounded-full text-xs font-data tracking-[0.2em] mb-6">
+                <i class="fa-solid fa-users-gear mr-1"></i> FACULTY DIRECTORY
+            </div>
+            <h1 class="text-5xl md:text-8xl font-heading font-bold leading-tight mb-6">
+                THE BIO-<span class="text-transparent bg-clip-text bg-gradient-to-r from-sync-purple to-sync-cyan">HACKERS.</span>
+            </h1>
+            <p class="font-body text-gray-400 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+                They are not cheerleaders. They are data analysts, clinical kinesiologists, and biomechanics experts trained to optimize your physical output.
+            </p>
+        </div>
+    </header>
+
+    <section class="py-16 relative z-10 border-t border-gray-900 bg-sync-dark/50">
+        <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-3 gap-8 text-center">
+            <div class="glass-panel p-8 fade-up">
+                <i class="fa-solid fa-certificate text-3xl text-sync-cyan mb-4"></i>
+                <h3 class="font-heading font-bold text-xl text-white mb-2">100% CERTIFIED</h3>
+                <p class="font-body text-sm text-gray-400">Every analyst holds international accreditations (ACE, NASM) or a degree in sports science.</p>
+            </div>
+            <div class="glass-panel p-8 fade-up" style="transition-delay: 0.1s;">
+                <i class="fa-solid fa-chart-line text-3xl text-sync-purple mb-4"></i>
+                <h3 class="font-heading font-bold text-xl text-white mb-2">DATA FLUENT</h3>
+                <p class="font-body text-sm text-gray-400">Our team programs your training based strictly on your InBody 570 scan results and macro tracking.</p>
+            </div>
+            <div class="glass-panel p-8 fade-up" style="transition-delay: 0.2s;">
+                <i class="fa-solid fa-bullseye text-3xl text-sync-cyan mb-4"></i>
+                <h3 class="font-heading font-bold text-xl text-white mb-2">LOCAL CONTEXT</h3>
+                <p class="font-body text-sm text-gray-400">They understand the Dhaka lifestyle—programming routines around severe traffic, corporate stress, and deshi diets.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-8 sticky top-24 z-40">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="glass-panel p-2 flex flex-wrap justify-center gap-2 max-w-fit mx-auto bg-sync-black/80">
+                <button onclick="filterRoster('all')" class="filter-btn active text-gray-300 font-data text-xs tracking-widest px-6 py-2 rounded-xl border border-transparent">ALL_ANALYSTS</button>
+                <button onclick="filterRoster('kinesiology')" class="filter-btn text-gray-300 font-data text-xs tracking-widest px-6 py-2 rounded-xl border border-transparent hover:border-sync-purple hover:text-sync-purple">KINESIOLOGY (STRENGTH)</button>
+                <button onclick="filterRoster('metabolic')" class="filter-btn text-gray-300 font-data text-xs tracking-widest px-6 py-2 rounded-xl border border-transparent hover:border-sync-purple hover:text-sync-purple">METABOLIC (HIIT)</button>
+                <button onclick="filterRoster('mobility')" class="filter-btn text-gray-300 font-data text-xs tracking-widest px-6 py-2 rounded-xl border border-transparent hover:border-sync-purple hover:text-sync-purple">MOBILITY (REGEN)</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 min-h-[600px] relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6" id="roster-grid">
+                </div>
+        </div>
+    </section>
+
+    <section class="py-24 relative z-10 border-y border-gray-900 bg-sync-dark/30">
+        <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+            <div class="fade-up relative glass-panel p-2">
+                <img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?q=80&w=800" class="w-full h-[500px] object-cover rounded-xl opacity-80 mix-blend-screen">
+                <div class="absolute bottom-6 right-6 font-data text-sync-cyan tracking-widest text-xs bg-sync-black/80 px-3 py-1 rounded border border-sync-cyan/30">
+                    <i class="fa-solid fa-fingerprint"></i> ID: 001_LEAD
+                </div>
+            </div>
+            <div class="fade-up" style="transition-delay: 0.2s;">
+                <p class="font-data text-sync-cyan text-xs tracking-[0.3em] mb-2">SYSTEM ARCHITECT</p>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-white mb-2">DR. RASEL <span class="text-sync-cyan">AHMED</span></h2>
+                <p class="font-heading text-lg text-gray-400 tracking-widest mb-6 border-b border-gray-800 pb-4">HEAD OF KINESIOLOGY & BIOMECHANICS</p>
+                <p class="font-body text-gray-400 leading-relaxed mb-6">
+                    Dr. Rasel bridges the gap between medical science and athletic performance. He is responsible for designing the algorithms that power our HYPER_LIFT modules, ensuring progressive overload is achieved safely.
+                </p>
+                <ul class="space-y-3 font-data text-xs text-gray-300 mb-8 tracking-widest">
+                    <li>> DPT (DOCTOR OF PHYSICAL THERAPY)</li>
+                    <li>> CSCS CERTIFIED OPTIMIZER</li>
+                    <li>> 12 YEARS FIELD EXPERIENCE (DHAKA & UK)</li>
+                </ul>
+                <button onclick="openModal(1)" class="inline-flex items-center gap-2 bg-sync-cyan text-sync-black font-heading font-bold px-8 py-3 rounded-md hover:shadow-neon-cyan transition-shadow">
+                    EXECUTE 1-ON-1 CONSULT <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 fade-up">
+                <p class="font-data text-sync-purple text-xs tracking-[0.3em] mb-2">OUTPUT LOGS</p>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-white">CLIENT <span class="text-sync-purple">METRICS</span></h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-4 md:h-[500px]">
+                
+                <div class="md:col-span-2 glass-panel p-8 flex flex-col justify-between fade-up hover:border-sync-purple transition-colors">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="font-data text-2xl text-white">LOG_892</h3>
+                            <span class="text-sync-purple bg-sync-purple/10 px-2 py-1 rounded text-[10px] font-data tracking-widest">FAT_LOSS</span>
+                        </div>
+                        <p class="font-body text-sm text-gray-400 italic mb-6">"Sadia reprogrammed my macros around my office hours. The data tracking kept me accountable. Dropped 12kg of visceral fat in 4 months without sacrificing my weekend Biryani."</p>
+                    </div>
+                    <div class="flex items-center gap-4 border-t border-gray-800 pt-4">
+                        <div class="font-heading font-bold text-white">Nusrat J.</div>
+                        <div class="font-data text-[10px] text-gray-500 tracking-widest">ANALYST: SADIA M.</div>
+                    </div>
+                </div>
+
+                <div class="md:row-span-2 glass-panel p-8 flex flex-col justify-between bg-gradient-to-br from-sync-glass to-sync-cyan/10 fade-up hover:border-sync-cyan transition-colors" style="transition-delay: 0.1s;">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="font-data text-2xl text-white">LOG_404</h3>
+                            <span class="text-sync-cyan bg-sync-cyan/10 px-2 py-1 rounded text-[10px] font-data tracking-widest">REHAB</span>
+                        </div>
+                        <p class="font-body text-sm text-gray-300 italic mb-6">"I had chronic lower back pain from sitting at a desk in Gulshan all day. Dr. Rasel analyzed my posture using the InBody scanner and built a 6-week mobility protocol. I am completely pain-free and deadlifting 100kg."</p>
+                    </div>
+                    <div class="flex flex-col border-t border-gray-800 pt-4">
+                        <div class="font-heading font-bold text-white">Tariq R.</div>
+                        <div class="font-data text-[10px] text-sync-cyan tracking-widest mt-1">ANALYST: DR. RASEL</div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-6 flex flex-col justify-between fade-up hover:border-sync-purple transition-colors" style="transition-delay: 0.2s;">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-data text-xl text-white">LOG_771</h3>
+                    </div>
+                    <p class="font-body text-xs text-gray-400 italic mb-4">"The VR Spin classes with Fahim are insane. Highest calorie burn I've ever achieved."</p>
+                    <div class="font-heading font-bold text-white text-sm">Arian A.</div>
+                </div>
+
+                <div class="glass-panel p-6 flex flex-col justify-between fade-up hover:border-sync-purple transition-colors" style="transition-delay: 0.3s;">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-data text-xl text-white">LOG_512</h3>
+                    </div>
+                    <p class="font-body text-xs text-gray-400 italic mb-4">"Nadiya fixed my squat depth in exactly two sessions using biomechanical feedback."</p>
+                    <div class="font-heading font-bold text-white text-sm">Sara K.</div>
+                </div>
+
+                <div class="md:col-span-2 glass-panel p-8 flex flex-col justify-between fade-up hover:border-sync-cyan transition-colors" style="transition-delay: 0.4s;">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="font-data text-2xl text-white">LOG_999</h3>
+                            <span class="text-sync-cyan bg-sync-cyan/10 px-2 py-1 rounded text-[10px] font-data tracking-widest">HYPERTROPHY</span>
+                        </div>
+                        <p class="font-body text-sm text-gray-400 italic mb-6">"Switched from a standard gym to SYNC. Having my volume and velocity tracked by the system and my trainer completely changed my muscle growth trajectory. Gained 4kg of lean mass."</p>
+                    </div>
+                    <div class="flex items-center gap-4 border-t border-gray-800 pt-4">
+                        <div class="font-heading font-bold text-white">Faisal M.</div>
+                        <div class="font-data text-[10px] text-gray-500 tracking-widest">ANALYST: TARIQ H.</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 relative z-10 border-t border-gray-900 bg-sync-dark/50">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-16 fade-up">
+                <p class="font-data text-sync-cyan text-xs tracking-[0.3em] mb-2">UPGRADE PROTOCOL</p>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-white mb-4">1-ON-1 <span class="text-sync-cyan">OPTIMIZATION</span></h2>
+                <p class="font-body text-gray-400 text-sm">Hire a Bio-Hacker for dedicated programming. *Active SYNC Membership required.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-panel p-8 hover:border-sync-cyan transition-colors fade-up">
+                    <h4 class="font-heading font-bold text-2xl text-white mb-2">SYS_BOOT</h4>
+                    <p class="font-data text-3xl text-sync-cyan mb-2">08 <span class="text-lg text-gray-500">CYCLES</span></p>
+                    <p class="font-body text-sm text-gray-400 mb-6 h-10">Perfect for resetting form and establishing a baseline routine.</p>
+                    <div class="font-data text-3xl text-white mb-8 border-b border-gray-800 pb-6">৳12,000</div>
+                    <a href="#roster-grid" class="block text-center w-full bg-transparent border border-gray-600 text-white font-heading font-bold py-2 rounded hover:border-sync-cyan hover:text-sync-cyan transition">SELECT ANALYST</a>
+                </div>
+                <div class="glass-panel p-8 border-sync-purple/50 shadow-neon-purple transform md:-translate-y-4 relative fade-up" style="transition-delay: 0.1s;">
+                    <div class="absolute top-0 right-4 transform -translate-y-1/2 bg-sync-purple text-white px-3 py-1 rounded text-[10px] font-data tracking-widest">MOST EXECUTED</div>
+                    <h4 class="font-heading font-bold text-2xl text-white mb-2">SYS_OVERRIDE</h4>
+                    <p class="font-data text-3xl text-sync-purple mb-2">12 <span class="text-lg text-gray-500">CYCLES</span></p>
+                    <p class="font-body text-sm text-gray-400 mb-6 h-10">Includes full macro mapping and localized diet adjustments.</p>
+                    <div class="font-data text-3xl text-white mb-8 border-b border-gray-800 pb-6">৳16,000</div>
+                    <a href="#roster-grid" class="block text-center w-full bg-sync-purple text-white font-heading font-bold py-2 rounded hover:bg-white hover:text-sync-black transition shadow-neon-purple">SELECT ANALYST</a>
+                </div>
+                <div class="glass-panel p-8 hover:border-sync-cyan transition-colors fade-up" style="transition-delay: 0.2s;">
+                    <h4 class="font-heading font-bold text-2xl text-white mb-2">SYS_MASTER</h4>
+                    <p class="font-data text-3xl text-sync-cyan mb-2">20 <span class="text-lg text-gray-500">CYCLES</span></p>
+                    <p class="font-body text-sm text-gray-400 mb-6 h-10">Complete body recomposition. For extreme fat loss or hypertrophy.</p>
+                    <div class="font-data text-3xl text-white mb-8 border-b border-gray-800 pb-6">৳25,000</div>
+                    <a href="#roster-grid" class="block text-center w-full bg-transparent border border-gray-600 text-white font-heading font-bold py-2 rounded hover:border-sync-cyan hover:text-sync-cyan transition">SELECT ANALYST</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-sync-cyan relative z-10 overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/circuit-board.png')] opacity-10"></div>
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10 fade-up">
+            <i class="fa-solid fa-network-wired text-6xl text-sync-black mb-6 animate-pulse"></i>
+            <h2 class="text-4xl md:text-5xl font-heading font-bold text-sync-black mb-4">UPLOAD YOUR <span class="text-white">NODE</span></h2>
+            <p class="font-body text-sync-black/80 font-medium mb-8 max-w-xl mx-auto">
+                Are you a certified Kinesiologist or Data-Driven Trainer looking to escape the outdated commercial gym model? SYNC is expanding across Dhaka.
+            </p>
+            <a href="contact.html" class="inline-block bg-sync-black text-white font-heading font-bold text-xl px-10 py-3 rounded-md hover:bg-white hover:text-sync-black transition-colors shadow-lg">
+                SUBMIT YOUR DATA (CV)
+            </a>
+        </div>
+    </section>
+
+    <section class="py-24 relative z-10">
+        <div class="max-w-3xl mx-auto px-6">
+            <h2 class="text-3xl font-heading font-bold text-white mb-12 text-center fade-up">ANALYST <span class="text-sync-purple">FAQ</span></h2>
+            
+            <div class="space-y-4 fade-up">
+                <div class="glass-panel">
+                    <button class="accordion-btn w-full px-6 py-5 flex justify-between items-center hover:text-sync-purple transition-colors focus:outline-none text-left">
+                        <span class="font-heading font-bold text-white">How do you pair me with an analyst?</span>
+                        <i class="fa-solid fa-plus text-sync-purple transition-transform duration-300"></i>
+                    </button>
+                    <div class="accordion-content px-6">
+                        <p class="text-gray-400 pb-5 font-body text-sm leading-relaxed border-t border-gray-800 pt-4">
+                            We use your initial InBody 570 scan and a short consultation terminal questionnaire to assign you to the Bio-Hacker whose specialization (Hypertrophy, Mobility, or Fat Loss) matches your exact biometric deficit.
+                        </p>
+                    </div>
+                </div>
+                <div class="glass-panel">
+                    <button class="accordion-btn w-full px-6 py-5 flex justify-between items-center hover:text-sync-purple transition-colors focus:outline-none text-left">
+                        <span class="font-heading font-bold text-white">Do I get a diet plan with 1-on-1 sessions?</span>
+                        <i class="fa-solid fa-plus text-sync-purple transition-transform duration-300"></i>
+                    </button>
+                    <div class="accordion-content px-6">
+                        <p class="text-gray-400 pb-5 font-body text-sm leading-relaxed border-t border-gray-800 pt-4">
+                            Yes. Analysts construct a full macro-nutrient matrix for you. We specifically tailor these to the "Dhaka Diet," showing you how to manage macros while consuming local foods like rice, dal, and lean local meats.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-sync-black pt-16 pb-8 border-t border-gray-900 text-white font-body relative z-20">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+            <div>
+                <a href="index.html" class="text-2xl font-heading font-bold tracking-widest text-white flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-layer-group text-sync-cyan"></i> SYNC<span class="text-sync-cyan">.</span>
+                </a>
+                <p class="text-gray-500 text-xs leading-relaxed mb-6 font-data tracking-wide">
+                    The future of fitness in Bangladesh. Integrating biomechanics, data analytics, and premium hardware.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="text-gray-500 hover:text-sync-cyan transition"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-sync-purple transition"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-white transition"><i class="fa-brands fa-x-twitter"></i></a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="font-heading font-bold text-lg mb-4 text-sync-cyan">SITEMAP</h4>
+                <ul class="space-y-2 text-sm text-gray-400 font-data tracking-wider text-xs">
+                    <li><a href="about.html" class="hover:text-sync-cyan transition">_THE LAB</a></li>
+                    <li><a href="programs.html" class="hover:text-sync-cyan transition">_MODULES</a></li>
+                    <li><a href="trainers.html" class="text-sync-cyan transition">_BIO-HACKERS</a></li>
+                    <li><a href="pricing.html" class="hover:text-sync-cyan transition">_TIERS</a></li>
+                    <li><a href="tools.html" class="hover:text-sync-cyan transition">_DATA CENTER</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-heading font-bold text-lg mb-4 text-sync-purple">LOCATIONS</h4>
+                <ul class="space-y-4 text-sm text-gray-400">
+                    <li>
+                        <span class="font-bold text-white block font-heading tracking-widest">BANANI HQ</span>
+                        <span class="text-xs">Road 11, Block E<br>Banani, Dhaka</span>
+                    </li>
+                    <li>
+                        <span class="font-bold text-white block font-heading tracking-widest">GULSHAN HUB</span>
+                        <span class="text-xs">Gulshan Avenue<br>Gulshan 2, Dhaka</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-heading font-bold text-lg mb-4">COMMS</h4>
+                <ul class="space-y-3 text-sm text-gray-400 font-data tracking-wider text-xs">
+                    <li><i class="fa-solid fa-phone text-sync-cyan w-4"></i> +880 1711 000000</li>
+                    <li><i class="fa-solid fa-envelope text-sync-purple w-4"></i> link@syncfit.bd</li>
+                    <li><i class="fa-solid fa-clock text-white w-4"></i> 24/7 NFC ACCESS</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 border-t border-gray-900 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p class="font-data text-[10px] text-gray-600 tracking-widest uppercase">SYS_VER 1.0.4 &copy; 2026 SYNC FITNESS LAB BD.</p>
+            <div class="flex gap-4 font-data text-[10px] text-gray-600 tracking-widest">
+                <a href="#" class="hover:text-white transition">PRIVACY</a>
+                <a href="#" class="hover:text-white transition">TERMS</a>
+            </div>
+        </div>
+    </footer>
+
+    <div id="pt-modal" class="hidden fixed inset-0 z-[60] bg-sync-black/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-lg relative p-8 shadow-neon-purple border-sync-purple/50">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-sync-purple z-20 text-xl transition-colors"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="flex items-center gap-4 mb-6 border-b border-gray-800 pb-4">
+                <img id="modal-img" src="" class="w-16 h-16 rounded-lg object-cover border border-sync-purple">
+                <div>
+                    <h3 id="modal-name" class="text-2xl font-heading font-bold text-white tracking-widest uppercase">ANALYST_NAME</h3>
+                    <p id="modal-badge" class="font-data text-[10px] text-sync-purple tracking-[0.2em]">CATEGORY</p>
+                </div>
+            </div>
+            
+            <form id="pt-form" onsubmit="handleConsult(event)" class="space-y-4">
+                <div>
+                    <label class="font-data text-[10px] text-gray-500 tracking-widest block mb-1">USER_ID (PHONE)</label>
+                    <input type="tel" required class="w-full cyber-input px-4 py-3 rounded text-sm" placeholder="01X XXX XXXXX">
+                </div>
+                <div>
+                    <label class="font-data text-[10px] text-gray-500 tracking-widest block mb-1">PRIMARY OBJECTIVE</label>
+                    <select required class="w-full cyber-input px-4 py-3 rounded text-sm cursor-pointer">
+                        <option value="" disabled selected>Select Directive</option>
+                        <option>Hypertrophy (Muscle Gain)</option>
+                        <option>Metabolic Conditioning (Fat Loss)</option>
+                        <option>Mobility & Rehab</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-sync-purple text-white font-heading font-bold text-lg py-3 rounded hover:shadow-neon-purple transition-shadow mt-4 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i> TRANSMIT REQUEST
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-6 right-6 glass-panel border-sync-purple text-white px-6 py-4 font-data text-xs tracking-widest z-[150] shadow-neon-purple flex items-center gap-3">
+        <i class="fa-solid fa-satellite-dish text-sync-purple animate-pulse"></i>
+        <span>DATA TRANSMITTED TO ANALYST.</span>
+    </div>
+
+    <div id="cursor-glow" class="hidden md:block fixed w-6 h-6 bg-sync-cyan rounded-full mix-blend-screen filter blur-[8px] pointer-events-none z-[999] transform -translate-x-1/2 -translate-y-1/2 transition-transform duration-75 ease-out"></div>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        document.addEventListener('mousedown', () => cursor.style.transform = 'translate(-50%, -50%) scale(1.5)');
+        document.addEventListener('mouseup', () => cursor.style.transform = 'translate(-50%, -50%) scale(1)');
+
+        // Preloader
+        window.addEventListener('load', () => {
+            const bar = document.getElementById('load-bar');
+            setTimeout(() => { bar.style.width = '100%'; }, 200);
+            setTimeout(() => {
+                const preloader = document.getElementById('preloader');
+                preloader.style.opacity = '0';
+                setTimeout(() => preloader.style.display = 'none', 500);
+            }, 1000);
+        });
+
+        // Navbar Scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.firstElementChild.classList.add('bg-sync-black/90', 'shadow-neon-cyan');
+                navbar.firstElementChild.classList.remove('bg-sync-black/60');
+            } else {
+                navbar.firstElementChild.classList.remove('bg-sync-black/90', 'shadow-neon-cyan');
+                navbar.firstElementChild.classList.add('bg-sync-black/60');
+            }
+        });
+
+        // Mobile Menu
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            mobileMenu.classList.toggle('flex');
+            const icon = mobileBtn.querySelector('i');
+            icon.classList.toggle('fa-bars-staggered');
+            icon.classList.toggle('fa-xmark');
+        });
+
+        // Fade-Up Observer
+        const fadeElements = document.querySelectorAll('.fade-up');
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        fadeElements.forEach(el => scrollObserver.observe(el));
+
+        // Bio-Hacker Data
+        const rosterData = [
+            { id: 1, name: "DR. RASEL", cat: "kinesiology", badge: "LEAD ARCHITECT", cert: "DPT, CSCS", img: "https://images.unsplash.com/photo-1567013127542-490d757e51fc?q=80&w=400", color: "sync-cyan" },
+            { id: 2, name: "SADIA M.", cat: "metabolic", badge: "HIIT ANALYST", cert: "ACE METABOLIC", img: "https://images.unsplash.com/photo-1611506109963-0d39e2dc11dc?q=80&w=400", color: "sync-purple" },
+            { id: 3, name: "TARIQ H.", cat: "kinesiology", badge: "STRENGTH OPTIMIZER", cert: "ISSA MASTER", img: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=400", color: "sync-cyan" },
+            { id: 4, name: "NADIYA Z.", cat: "mobility", badge: "REGEN SPECIALIST", cert: "FMS MOBILITY", img: "https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=400", color: "green-400" },
+            { id: 5, name: "FAHIM A.", cat: "metabolic", badge: "VR SPIN LEAD", cert: "SPIN METRICS", img: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=400", color: "sync-purple" },
+            { id: 6, name: "ZAYAN K.", cat: "kinesiology", badge: "POWER MECHANICS", cert: "ELEIKO CERT", img: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=400", color: "sync-cyan" }
+        ];
+
+        // Render Grid
+        const grid = document.getElementById('roster-grid');
+        function renderRoster(data) {
+            grid.innerHTML = '';
+            data.forEach((person, index) => {
+                const html = `
+                    <div class="glass-panel overflow-hidden group fade-up visible hover:border-${person.color}/50 transition-colors p-6 text-center" style="animation-delay: ${index * 0.1}s">
+                        <img src="${person.img}" class="w-32 h-32 mx-auto rounded-full object-cover border-2 border-${person.color} mb-4 opacity-80 group-hover:opacity-100 transition-opacity">
+                        <h3 class="font-heading font-bold text-2xl text-white tracking-wide uppercase">${person.name}</h3>
+                        <p class="font-data text-[10px] text-${person.color} mb-4 tracking-widest uppercase">${person.badge}</p>
+                        <p class="font-body text-xs text-gray-400 mb-6 border-t border-gray-800 pt-4"><i class="fa-solid fa-microchip text-${person.color} mr-1"></i> ${person.cert}</p>
+                        <button onclick="openModal(${person.id})" class="w-full bg-transparent border border-gray-600 text-white font-heading font-bold py-2 rounded hover:bg-white hover:text-sync-black transition-colors text-sm">
+                            CONNECT
+                        </button>
+                    </div>
+                `;
+                grid.innerHTML += html;
+            });
+        }
+        renderRoster(rosterData);
+
+        // Filter Logic
+        function filterRoster(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            let filtered = category === 'all' ? rosterData : rosterData.filter(p => p.cat === category);
+            
+            grid.style.opacity = 0;
+            setTimeout(() => {
+                renderRoster(filtered);
+                grid.style.opacity = 1;
+            }, 300);
+            grid.style.transition = "opacity 0.3s ease";
+        }
+
+        // Modal Logic
+        function openModal(id) {
+            const person = rosterData.find(p => p.id === id);
+            document.getElementById('modal-img').src = person.img;
+            document.getElementById('modal-name').innerText = person.name;
+            document.getElementById('modal-badge').innerText = person.badge;
+            
+            document.getElementById('pt-modal').classList.remove('hidden');
+            document.getElementById('pt-modal').classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('pt-modal').classList.add('hidden');
+            document.getElementById('pt-modal').classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Form Submit
+        function handleConsult(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> ENCRYPTING`;
+            btn.classList.add('opacity-70', 'cursor-wait');
+            
+            setTimeout(() => {
+                e.target.reset();
+                btn.innerHTML = originalText;
+                btn.classList.remove('opacity-70', 'cursor-wait');
+                closeModal();
+                
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }, 1500);
+        }
+
+        // FAQ Accordion
+        const accordionBtns = document.querySelectorAll('.accordion-btn');
+        accordionBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const content = this.nextElementSibling;
+                const icon = this.querySelector('i');
+                
+                accordionBtns.forEach(otherBtn => {
+                    if (otherBtn !== btn) {
+                        otherBtn.nextElementSibling.classList.remove('open');
+                        otherBtn.querySelector('i').classList.remove('fa-minus');
+                        otherBtn.querySelector('i').classList.add('fa-plus');
+                    }
+                });
+
+                content.classList.toggle('open');
+                if (content.classList.contains('open')) {
+                    icon.classList.remove('fa-plus');
+                    icon.classList.add('fa-minus');
+                } else {
+                    icon.classList.remove('fa-minus');
+                    icon.classList.add('fa-plus');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Lab | SYNC Fitness</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sync: {
+                            black: '#050505',
+                            dark: '#0B0C10',
+                            cyan: '#00E5FF',
+                            cyanHover: '#00B3CC',
+                            purple: '#B026FF',
+                            glass: 'rgba(255, 255, 255, 0.03)',
+                            glassBorder: 'rgba(0, 229, 255, 0.2)'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['"Rajdhani"', 'sans-serif'],
+                        data: ['"Orbitron"', 'sans-serif'],
+                        body: ['"Inter"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 15px rgba(0, 229, 255, 0.4)',
+                        'neon-purple': '0 0 15px rgba(176, 38, 255, 0.4)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #050505; color: #ffffff; font-family: 'Inter', sans-serif; overflow-x: hidden; cursor: crosshair; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Rajdhani', sans-serif; text-transform: uppercase; }
+        .data-text { font-family: 'Orbitron', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #00E5FF; border-radius: 10px; }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(0,229,255,0.02) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 16px;
+        }
+        .glass-panel:hover { border-color: rgba(0, 229, 255, 0.5); box-shadow: 0 0 20px rgba(0,229,255,0.1); }
+
+        /* Background Grid Pattern */
+        .cyber-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
+        }
+
+        /* Animations */
+        .fade-up { opacity: 0; transform: translateY(20px); transition: all 0.6s ease-out; }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+        /* Interactive Architecture */
+        .arch-node { transition: all 0.3s ease; cursor: pointer; }
+        .arch-node.active { background: rgba(0, 229, 255, 0.2); border-color: #00E5FF; box-shadow: 0 0 15px rgba(0, 229, 255, 0.5); }
+        .arch-content { display: none; animation: fadeIn 0.3s ease-in forwards; }
+        .arch-content.active { display: block; }
+
+        /* Timeline */
+        .v-line { transition: height 0.5s ease-out; }
+        .v-node { transition: all 0.4s ease-out; border: 2px solid rgba(0,229,255,0.3); background: #050505; }
+        .v-node.active { border-color: #00E5FF; background: #00E5FF; box-shadow: 0 0 15px rgba(0, 229, 255, 0.6); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="selection:bg-sync-cyan selection:text-sync-black cyber-grid relative">
+
+    <div class="fixed top-20 right-1/4 w-96 h-96 bg-sync-purple rounded-full mix-blend-screen filter blur-[150px] opacity-20 z-[-1] animate-pulse-slow"></div>
+    <div class="fixed bottom-20 left-1/4 w-96 h-96 bg-sync-cyan rounded-full mix-blend-screen filter blur-[150px] opacity-20 z-[-1] animate-pulse-slow" style="animation-delay: 1s;"></div>
+
+    <div id="preloader" class="fixed inset-0 z-[100] bg-sync-black flex flex-col items-center justify-center transition-opacity duration-500">
+        <div class="text-sync-cyan text-4xl mb-4"><i class="fa-solid fa-microchip animate-pulse"></i></div>
+        <h2 class="text-4xl font-heading tracking-widest text-white mb-2">SYNC <span class="text-sync-cyan">LAB</span></h2>
+        <div id="matrix-text" class="data-text text-sync-cyan text-sm tracking-widest h-6">FETCHING LAB DATA...</div>
+        <div class="w-48 h-1 bg-sync-dark mt-4 rounded-full overflow-hidden">
+            <div class="h-full bg-sync-cyan w-0 transition-all duration-1000 ease-out" id="load-bar"></div>
+        </div>
+    </div>
+
+    <nav id="navbar" class="fixed w-full top-4 z-50 transition-all duration-300 px-4">
+        <div class="max-w-6xl mx-auto glass-panel px-6 py-3 flex justify-between items-center bg-sync-black/60">
+            <a href="index.html" class="text-2xl font-heading font-bold tracking-widest text-white flex items-center gap-2">
+                <i class="fa-solid fa-layer-group text-sync-cyan text-lg"></i> SYNC
+            </a>
+
+            <ul class="hidden lg:flex items-center gap-6 font-heading tracking-widest text-sm text-gray-300">
+                <li><a href="index.html" class="hover:text-sync-cyan transition-colors">DASHBOARD</a></li>
+                <li><a href="about.html" class="text-sync-cyan">THE LAB</a></li>
+                <li><a href="programs.html" class="hover:text-sync-cyan transition-colors">MODULES</a></li>
+                <li><a href="trainers.html" class="hover:text-sync-cyan transition-colors">BIO-HACKERS</a></li>
+                <li><a href="pricing.html" class="hover:text-sync-cyan transition-colors">TIERS</a></li>
+                <li><a href="schedule.html" class="hover:text-sync-cyan transition-colors">LIVE GRID</a></li>
+                <li><a href="tools.html" class="hover:text-sync-cyan transition-colors">DATA CENTER</a></li>
+            </ul>
+
+            <div class="flex items-center gap-4">
+                <a href="contact.html" class="hidden md:inline-flex items-center gap-2 bg-transparent border border-sync-cyan text-sync-cyan font-heading px-5 py-1.5 text-sm hover:bg-sync-cyan hover:text-sync-black transition-all shadow-neon-cyan rounded-md">
+                    <i class="fa-solid fa-fingerprint"></i> ACCESS PORT
+                </a>
+                <button id="mobile-menu-btn" class="lg:hidden text-2xl text-sync-cyan">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden absolute top-20 left-4 right-4 glass-panel bg-sync-black/95 flex-col items-center py-6 gap-4 font-heading text-xl shadow-2xl z-40 border border-sync-cyan/30">
+            <a href="index.html" class="hover:text-sync-cyan">DASHBOARD</a>
+            <a href="about.html" class="text-sync-cyan">THE LAB</a>
+            <a href="programs.html" class="hover:text-sync-cyan">MODULES</a>
+            <a href="trainers.html" class="hover:text-sync-cyan">BIO-HACKERS</a>
+            <a href="pricing.html" class="hover:text-sync-cyan">TIERS</a>
+            <a href="schedule.html" class="hover:text-sync-cyan">LIVE GRID</a>
+            <a href="tools.html" class="hover:text-sync-cyan">DATA CENTER</a>
+            <a href="contact.html" class="bg-sync-cyan text-sync-black px-8 py-2 mt-2 rounded-md">ACCESS PORT</a>
+        </div>
+    </nav>
+
+    <header class="relative pt-40 pb-20 min-h-[60vh] flex items-center justify-center overflow-hidden">
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10 fade-up">
+            <div class="inline-block bg-sync-purple/10 text-sync-purple border border-sync-purple/30 px-4 py-1.5 rounded-full text-xs font-data tracking-[0.2em] mb-6">
+                <i class="fa-solid fa-microscope mr-1"></i> FACILITY DOCUMENTATION
+            </div>
+            <h1 class="text-6xl md:text-8xl font-heading font-bold leading-tight mb-6">
+                INSIDE <span class="text-transparent bg-clip-text bg-gradient-to-r from-sync-cyan to-white">THE LAB.</span>
+            </h1>
+            <p class="font-body text-gray-400 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+                We are not a traditional gym. We are a human optimization laboratory. Explore the technology, the architecture, and the ethos that powers SYNC.
+            </p>
+        </div>
+    </header>
+
+    <section class="py-24 relative z-10 border-t border-gray-900 bg-sync-dark/30">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+            <div class="relative fade-up glass-panel p-2">
+                <img src="https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?q=80&w=800" class="w-full h-auto rounded-xl object-cover grayscale opacity-80 mix-blend-screen">
+                <div class="absolute -bottom-6 -right-6 glass-panel p-4 border-sync-cyan/50 hidden md:block">
+                    <p class="font-data text-sync-cyan text-sm tracking-widest"><i class="fa-solid fa-code"></i> EST. 2024</p>
+                    <p class="font-heading text-white mt-1">BANANI, DHAKA</p>
+                </div>
+            </div>
+            <div class="fade-up" style="transition-delay: 0.2s;">
+                <p class="font-data text-sync-cyan text-xs tracking-[0.3em] mb-2">THE MANIFESTO</p>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-white mb-6">DEPRECATING <br>THE OLD MODEL.</h2>
+                <p class="font-body text-gray-400 leading-relaxed mb-6">
+                    The fitness industry in Bangladesh has been running on legacy software. Overcrowded floors, broken equipment, and trainers who guess your macros based on "feeling." It was time for a patch update.
+                </p>
+                <p class="font-body text-gray-400 leading-relaxed mb-8">
+                    SYNC was built by data scientists and bio-mechanics experts. We integrated heart-rate telemetry into our cycling studios, brought in clinical-grade body composition scanners, and built an ecosystem where every drop of sweat is tracked and optimized.
+                </p>
+                <div class="glass-panel p-4 border-l-2 border-sync-purple border-y-0 border-r-0 rounded-none bg-transparent">
+                    <p class="font-heading text-xl text-white italic">"Data eliminates delusion. We don't guess. We measure, we execute, and we optimize."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 fade-up">
+                <p class="font-data text-sync-purple text-xs tracking-[0.3em] mb-2">INFRASTRUCTURE</p>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-white">SYSTEM <span class="text-sync-purple">ARCHITECTURE</span></h2>
+                <p class="font-body text-gray-400 text-sm mt-4">Select a node to view technical specifications.</p>
+            </div>
+
+            <div class="grid md:grid-cols-12 gap-8">
+                <div class="md:col-span-4 flex flex-col gap-4 fade-up">
+                    <div class="glass-panel arch-node active p-4 flex items-center justify-between" onclick="showArch('scan')">
+                        <span class="font-heading font-bold text-white tracking-wide">01. BIOMETRIC SCANNER</span>
+                        <i class="fa-solid fa-dna text-sync-cyan"></i>
+                    </div>
+                    <div class="glass-panel arch-node p-4 flex items-center justify-between" onclick="showArch('air')">
+                        <span class="font-heading font-bold text-white tracking-wide">02. ATMOSPHERIC CONTROL</span>
+                        <i class="fa-solid fa-fan text-sync-cyan"></i>
+                    </div>
+                    <div class="glass-panel arch-node p-4 flex items-center justify-between" onclick="showArch('vr')">
+                        <span class="font-heading font-bold text-white tracking-wide">03. VR IMMERSION RIGS</span>
+                        <i class="fa-solid fa-vr-cardboard text-sync-cyan"></i>
+                    </div>
+                    <div class="glass-panel arch-node p-4 flex items-center justify-between" onclick="showArch('app')">
+                        <span class="font-heading font-bold text-white tracking-wide">04. SYNC CENTRAL OS</span>
+                        <i class="fa-solid fa-mobile-screen text-sync-cyan"></i>
+                    </div>
+                </div>
+
+                <div class="md:col-span-8 glass-panel p-8 md:p-12 min-h-[300px] border-sync-cyan/30 shadow-neon-cyan fade-up" style="transition-delay: 0.2s;">
+                    
+                    <div id="arch-scan" class="arch-content active">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="w-12 h-12 rounded-full bg-sync-cyan/20 flex items-center justify-center text-sync-cyan text-xl">
+                                <i class="fa-solid fa-dna"></i>
+                            </div>
+                            <h3 class="text-3xl font-heading font-bold text-white">InBody 570 Analyzer</h3>
+                        </div>
+                        <p class="font-body text-gray-400 leading-relaxed mb-6">Clinical-grade body composition analysis. Utilizes multi-frequency bioelectrical impedance to measure exactly what you are made of.</p>
+                        <div class="grid grid-cols-2 gap-4 font-data text-xs text-sync-cyan">
+                            <div class="bg-sync-black p-3 rounded border border-gray-800">> TRACKS VISCERAL FAT</div>
+                            <div class="bg-sync-black p-3 rounded border border-gray-800">> TRACKS SKELETAL MUSCLE</div>
+                            <div class="bg-sync-black p-3 rounded border border-gray-800">> TOTAL BODY WATER</div>
+                            <div class="bg-sync-black p-3 rounded border border-gray-800">> BASAL METABOLIC RATE</div>
+                        </div>
+                    </div>
+
+                    <div id="arch-air" class="arch-content">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="w-12 h-12 rounded-full bg-sync-cyan/20 flex items-center justify-center text-sync-cyan text-xl">
+                                <i class="fa-solid fa-fan"></i>
+                            </div>
+                            <h3 class="text-3xl font-heading font-bold text-white">H13 HEPA Filtration System</h3>
+                        </div>
+                        <p class="font-body text-gray-400 leading-relaxed mb-6">Dhaka's air quality index (AQI) is highly volatile. The Lab is entirely sealed and features medical-grade filtration ensuring you breathe pure oxygen while under heavy load.</p>
+                        <div class="grid grid-cols-2 gap-4 font-data text-xs text-sync-cyan">
+                            <div class="bg-sync-black p-3 rounded border border-gray-800">> 99.9% PM2.5 REMOVAL</div>
+                            <div class="bg-sync-black p-3 rounded border border-gray-800">> CONSTANT CO2 MONITORING</div>
+                        </div>
+                    </div>
+
+                    <div id="arch-vr" class="arch-content">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="w-12 h-12 rounded-full bg-sync-cyan/20 flex items-center justify-center text-sync-cyan text-xl">
+                                <i class="fa-solid fa-vr-cardboard"></i>
+                            </div>
+                            <h3 class="text-3xl font-heading font-bold text-white">Projection-Mapped Studios</h3>
+                        </div>
+                        <p class="font-body text-gray-400 leading-relaxed mb-6">Our spin and HIIT studios are equipped with 4K projection mapping. Ride through cyberpunk cities or intergalactic landscapes, synced perfectly to 140 BPM soundscapes.</p>
+                        <div class="grid grid-cols-2 gap-4 font-data text-xs text-sync-cyan">
+                            <div class="bg-sync-black p-3 rounded border border-gray-800">> LIVE LEADERBOARDS</div>
+                            <div class="bg-sync-black p-3 rounded border border-gray-800">> SENSORY IMMERSION</div>
+                        </div>
+                    </div>
+
+                    <div id="arch-app" class="arch-content">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="w-12 h-12 rounded-full bg-sync-cyan/20 flex items-center justify-center text-sync-cyan text-xl">
+                                <i class="fa-solid fa-mobile-screen"></i>
+                            </div>
+                            <h3 class="text-3xl font-heading font-bold text-white">SYNC OS (Mobile App)</h3>
+                        </div>
+                        <p class="font-body text-gray-400 leading-relaxed mb-6">The remote control for your fitness. Book classes, unlock lockers via NFC, and view your biometrics instantly on your device.</p>
+                        <div class="grid grid-cols-2 gap-4 font-data text-xs text-sync-cyan">
+                            <div class="bg-sync-black p-3 rounded border border-gray-800">> NFC FACILITY ACCESS</div>
+                            <div class="bg-sync-black p-3 rounded border border-gray-800">> APPLE HEALTH SYNC</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 bg-sync-black border-y border-sync-purple/30 shadow-neon-purple relative z-10">
+        <div class="max-w-6xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div class="fade-up">
+                <div class="font-data text-4xl text-sync-purple mb-2"><span class="counter" data-target="99">0</span>%</div>
+                <p class="font-heading text-sm text-gray-400 tracking-widest">SERVER UPTIME</p>
+            </div>
+            <div class="fade-up" style="transition-delay: 0.1s;">
+                <div class="font-data text-4xl text-sync-purple mb-2"><span class="counter" data-target="4500">0</span>+</div>
+                <p class="font-heading text-sm text-gray-400 tracking-widest">DEVICES PAIRED</p>
+            </div>
+            <div class="fade-up" style="transition-delay: 0.2s;">
+                <div class="font-data text-4xl text-sync-purple mb-2"><span class="counter" data-target="32">0</span> AQI</div>
+                <p class="font-heading text-sm text-gray-400 tracking-widest">INDOOR AIR QUALITY</p>
+            </div>
+            <div class="fade-up" style="transition-delay: 0.3s;">
+                <div class="font-data text-4xl text-sync-purple mb-2"><span class="counter" data-target="2">0</span></div>
+                <p class="font-heading text-sm text-gray-400 tracking-widest">DHAKA HUBS</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-32 relative z-10 overflow-hidden">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center mb-24 fade-up">
+                <p class="font-data text-sync-cyan text-xs tracking-[0.3em] mb-2">CHANGELOG</p>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-white">VERSION <span class="text-sync-cyan">HISTORY</span></h2>
+            </div>
+
+            <div class="relative pl-8 md:pl-0">
+                <div class="absolute left-[31px] md:left-1/2 top-0 bottom-0 w-[2px] bg-gray-800 transform md:-translate-x-1/2 z-0"></div>
+                <div class="absolute left-[31px] md:left-1/2 top-0 w-[2px] bg-sync-cyan transform md:-translate-x-1/2 z-0 v-line" id="timeline-progress" style="height: 0%;"></div>
+
+                <div class="space-y-24">
+                    <div class="relative flex flex-col md:flex-row items-center justify-between">
+                        <div class="hidden md:block w-1/2 pr-12 text-right">
+                            <h4 class="text-4xl font-heading font-bold text-gray-600">V 1.0 (BETA)</h4>
+                            <p class="font-data text-xs text-sync-cyan mt-1">GULSHAN PROTOTYPE</p>
+                        </div>
+                        <div class="absolute left-8 md:left-1/2 w-4 h-4 rounded-full transform -translate-x-1/2 z-10 v-node"></div>
+                        <div class="w-full md:w-1/2 pl-12 md:pl-12">
+                            <div class="glass-panel p-6">
+                                <h4 class="text-3xl font-heading font-bold text-gray-600 block md:hidden mb-2">V 1.0</h4>
+                                <h3 class="text-2xl font-heading font-bold text-white mb-2">The Beta Test</h3>
+                                <p class="font-body text-gray-400 text-sm">A small 4,000 sq ft facility in Gulshan to test the integration of heart-rate monitors with group cycling. It reached max capacity in 3 weeks.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative flex flex-col md:flex-row items-center justify-between">
+                        <div class="hidden md:block w-1/2 pr-12 text-right">
+                            <div class="glass-panel p-6">
+                                <h3 class="text-2xl font-heading font-bold text-white mb-2">The Banani HQ</h3>
+                                <p class="font-body text-gray-400 text-sm">Expanding to 12,000 sq ft. We deployed the full SYNC OS app, integrated the InBody scanners, and launched the Hyper-Strength module.</p>
+                            </div>
+                        </div>
+                        <div class="absolute left-8 md:left-1/2 w-4 h-4 rounded-full transform -translate-x-1/2 z-10 v-node"></div>
+                        <div class="w-full md:w-1/2 pl-12 md:pl-12">
+                            <h4 class="text-4xl font-heading font-bold text-gray-600 hidden md:block">V 2.0</h4>
+                            <p class="font-data text-xs text-sync-cyan mt-1 hidden md:block">BANANI EXPANSION</p>
+                            
+                            <div class="block md:hidden">
+                                <h4 class="text-3xl font-heading font-bold text-gray-600 mb-2">V 2.0</h4>
+                                <div class="glass-panel p-6">
+                                    <h3 class="text-2xl font-heading font-bold text-white mb-2">The Banani HQ</h3>
+                                    <p class="font-body text-gray-400 text-sm">Expanding to 12,000 sq ft. Deployed the full SYNC OS app.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative flex flex-col md:flex-row items-center justify-between">
+                        <div class="hidden md:block w-1/2 pr-12 text-right">
+                            <h4 class="text-4xl font-heading font-bold text-sync-cyan shadow-neon-cyan inline-block px-2">V 3.0 (CURRENT)</h4>
+                            <p class="font-data text-xs text-sync-purple mt-1">VR INTEGRATION</p>
+                        </div>
+                        <div class="absolute left-8 md:left-1/2 w-4 h-4 rounded-full transform -translate-x-1/2 z-10 v-node"></div>
+                        <div class="w-full md:w-1/2 pl-12 md:pl-12">
+                            <div class="glass-panel p-6 border-sync-cyan/50 shadow-neon-cyan">
+                                <h4 class="text-3xl font-heading font-bold text-sync-cyan block md:hidden mb-2">V 3.0</h4>
+                                <h3 class="text-2xl font-heading font-bold text-white mb-2">Immersive Tracking</h3>
+                                <p class="font-body text-gray-400 text-sm">Current state. Full VR projection mapping in studios, live biometric leaderboards, and AI-driven macro coaching.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-sync-dark/50 border-y border-gray-900 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl font-heading font-bold text-white mb-12 text-center fade-up">CORE <span class="text-sync-purple">DIRECTIVES</span></h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-4 md:h-[400px]">
+                <div class="md:col-span-2 glass-panel p-8 flex flex-col justify-center fade-up hover:border-sync-cyan transition-colors">
+                    <i class="fa-solid fa-database text-3xl text-sync-cyan mb-4"></i>
+                    <h3 class="text-2xl font-heading font-bold text-white mb-2">01. DATA OVER DOGMA</h3>
+                    <p class="font-body text-gray-400 text-sm">We don't follow fitness fads or influencer routines. Every program and macro plan is backed by empirical data and tracked progress.</p>
+                </div>
+                <div class="glass-panel p-8 flex flex-col justify-center fade-up hover:border-sync-purple transition-colors" style="transition-delay: 0.1s;">
+                    <i class="fa-solid fa-users-rays text-3xl text-sync-purple mb-4"></i>
+                    <h3 class="text-2xl font-heading font-bold text-white mb-2">02. NETWORKED COMMUNITY</h3>
+                    <p class="font-body text-gray-400 text-sm">Fitness is open-source here. We share knowledge, push each other on the leaderboards, and celebrate group PRs.</p>
+                </div>
+                <div class="glass-panel p-8 flex flex-col justify-center fade-up hover:border-sync-purple transition-colors" style="transition-delay: 0.2s;">
+                    <i class="fa-solid fa-shield-halved text-3xl text-sync-purple mb-4"></i>
+                    <h3 class="text-2xl font-heading font-bold text-white mb-2">03. ZERO FRICTION</h3>
+                    <p class="font-body text-gray-400 text-sm">From NFC entry to app-based booking, your gym experience should be as seamless as using your smartphone.</p>
+                </div>
+                <div class="md:col-span-2 glass-panel p-8 flex flex-col justify-center bg-[url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=600')] bg-cover bg-center relative overflow-hidden fade-up hover:border-sync-cyan transition-colors" style="transition-delay: 0.3s;">
+                    <div class="absolute inset-0 bg-sync-black/80"></div>
+                    <div class="relative z-10">
+                        <i class="fa-solid fa-bolt text-3xl text-sync-cyan mb-4"></i>
+                        <h3 class="text-2xl font-heading font-bold text-white mb-2">04. CONSTANT ITERATION</h3>
+                        <p class="font-body text-gray-300 text-sm">Just like software, the human body needs constant updates. We routinely analyze member data to improve our class structures.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 relative z-10">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center gap-16">
+            <div class="md:w-1/2 fade-up">
+                <p class="font-data text-sync-cyan text-xs tracking-[0.3em] mb-2">EQUIPMENT</p>
+                <h2 class="text-4xl font-heading font-bold text-white mb-6">PREMIUM <br><span class="text-sync-cyan">HARDWARE.</span></h2>
+                <p class="font-body text-gray-400 leading-relaxed mb-6">
+                    A tech platform is only as good as its hardware. We've outfitted the lab with the absolute peak of modern fitness equipment.
+                </p>
+                <ul class="space-y-4 font-heading text-lg text-white">
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-sync-cyan"></i> Matrix Connected Cardio Series</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-sync-cyan"></i> Eleiko Sensor-Ready Barbells</li>
+                    <li class="flex items-center gap-3"><i class="fa-solid fa-check text-sync-cyan"></i> Concept2 PM5 Ergometers</li>
+                </ul>
+            </div>
+            <div class="md:w-1/2 relative fade-up" style="transition-delay: 0.2s;">
+                <div class="absolute inset-0 bg-sync-cyan/20 blur-2xl rounded-full"></div>
+                <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=800" class="relative z-10 rounded-2xl border border-gray-700 opacity-80">
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-sync-cyan text-sync-black relative z-10">
+        <div class="max-w-5xl mx-auto px-6 text-center fade-up">
+            <h2 class="text-4xl font-heading font-bold mb-6">UPGRADING DHAKA'S HEALTH OS</h2>
+            <p class="font-body font-medium text-sync-black/80 max-w-2xl mx-auto leading-relaxed">
+                Corporate life in Gulshan and Banani is sedentary and stressful. We built SYNC specifically for the Bangladeshi professional—offering rapid 45-minute bio-tracked sessions that fit into a lunch break or a post-traffic commute, complete with macro advice tailored to local BD diets.
+            </p>
+        </div>
+    </section>
+
+    <section class="py-24 relative z-10 border-b border-gray-900">
+        <div class="max-w-6xl mx-auto px-6 text-center">
+            <h2 class="text-4xl md:text-5xl font-heading font-bold text-white mb-16 fade-up">THE LEAD <span class="text-sync-purple">ENGINEERS</span></h2>
+            
+            <div class="grid md:grid-cols-2 gap-12 max-w-4xl mx-auto">
+                <div class="glass-panel p-8 fade-up text-left flex items-center gap-6">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=200" class="w-24 h-24 rounded-xl object-cover border border-sync-purple">
+                    <div>
+                        <h4 class="font-heading font-bold text-2xl text-white">ZAHEEN A.</h4>
+                        <p class="font-data text-[10px] text-sync-purple mb-2">CEO / LEAD ARCHITECT</p>
+                        <p class="font-body text-xs text-gray-400">Former software engineer who realized fitness programming and coding required the exact same logic: track bugs, optimize variables, output results.</p>
+                    </div>
+                </div>
+                <div class="glass-panel p-8 fade-up text-left flex items-center gap-6" style="transition-delay: 0.2s;">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200" class="w-24 h-24 rounded-xl object-cover border border-sync-cyan">
+                    <div>
+                        <h4 class="font-heading font-bold text-2xl text-white">DR. SAMIRA</h4>
+                        <p class="font-data text-[10px] text-sync-cyan mb-2">CTO / BIO-MECHANICS</p>
+                        <p class="font-body text-xs text-gray-400">Clinical Kinesiologist responsible for designing the heart-rate algorithms and macro-tracking backend of the SYNC OS.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-32 relative z-10 text-center">
+        <div class="max-w-2xl mx-auto px-6 fade-up">
+            <h2 class="text-5xl font-heading font-bold text-white mb-6">READY TO <span class="text-sync-cyan">COMPILE?</span></h2>
+            <p class="font-body text-gray-400 mb-8">Stop running deprecated routines. Enlist in the Lab today.</p>
+            <a href="pricing.html" class="inline-block bg-sync-cyan text-sync-black font-heading font-bold text-xl px-10 py-3 rounded-md hover:shadow-neon-cyan transition-shadow">
+                INITIALIZE MEMBERSHIP
+            </a>
+        </div>
+    </section>
+
+    <footer class="bg-sync-black pt-16 pb-8 border-t border-gray-900 text-white font-body relative z-20">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+            <div>
+                <a href="index.html" class="text-2xl font-heading font-bold tracking-widest text-white flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-layer-group text-sync-cyan"></i> SYNC<span class="text-sync-cyan">.</span>
+                </a>
+                <p class="text-gray-500 text-xs leading-relaxed mb-6 font-data tracking-wide">
+                    The future of fitness in Bangladesh. Integrating biomechanics, data analytics, and premium hardware.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="text-gray-500 hover:text-sync-cyan transition"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-sync-purple transition"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-white transition"><i class="fa-brands fa-x-twitter"></i></a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="font-heading font-bold text-lg mb-4 text-sync-cyan">SITEMAP</h4>
+                <ul class="space-y-2 text-sm text-gray-400 font-data tracking-wider text-xs">
+                    <li><a href="about.html" class="text-sync-cyan transition">_THE LAB</a></li>
+                    <li><a href="programs.html" class="hover:text-sync-cyan transition">_MODULES</a></li>
+                    <li><a href="trainers.html" class="hover:text-sync-cyan transition">_BIO-HACKERS</a></li>
+                    <li><a href="pricing.html" class="hover:text-sync-cyan transition">_TIERS</a></li>
+                    <li><a href="tools.html" class="hover:text-sync-cyan transition">_DATA CENTER</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-heading font-bold text-lg mb-4 text-sync-purple">LOCATIONS</h4>
+                <ul class="space-y-4 text-sm text-gray-400">
+                    <li>
+                        <span class="font-bold text-white block font-heading tracking-widest">BANANI HQ</span>
+                        <span class="text-xs">Road 11, Block E<br>Banani, Dhaka</span>
+                    </li>
+                    <li>
+                        <span class="font-bold text-white block font-heading tracking-widest">GULSHAN HUB</span>
+                        <span class="text-xs">Gulshan Avenue<br>Gulshan 2, Dhaka</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-heading font-bold text-lg mb-4">COMMS</h4>
+                <ul class="space-y-3 text-sm text-gray-400 font-data tracking-wider text-xs">
+                    <li><i class="fa-solid fa-phone text-sync-cyan w-4"></i> +880 1711 000000</li>
+                    <li><i class="fa-solid fa-envelope text-sync-purple w-4"></i> link@syncfit.bd</li>
+                    <li><i class="fa-solid fa-clock text-white w-4"></i> 24/7 NFC ACCESS</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 border-t border-gray-900 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p class="font-data text-[10px] text-gray-600 tracking-widest uppercase">SYS_VER 1.0.4 &copy; 2026 SYNC FITNESS LAB BD.</p>
+            <div class="flex gap-4 font-data text-[10px] text-gray-600 tracking-widest">
+                <a href="#" class="hover:text-white transition">PRIVACY</a>
+                <a href="#" class="hover:text-white transition">TERMS</a>
+            </div>
+        </div>
+    </footer>
+
+    <div id="cursor-glow" class="hidden md:block fixed w-6 h-6 bg-sync-cyan rounded-full mix-blend-screen filter blur-[8px] pointer-events-none z-[999] transform -translate-x-1/2 -translate-y-1/2 transition-transform duration-75 ease-out"></div>
+
+    <script>
+        // 1. Custom Cursor
+        const cursor = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        document.addEventListener('mousedown', () => cursor.style.transform = 'translate(-50%, -50%) scale(1.5)');
+        document.addEventListener('mouseup', () => cursor.style.transform = 'translate(-50%, -50%) scale(1)');
+
+        // 2. Preloader
+        window.addEventListener('load', () => {
+            const bar = document.getElementById('load-bar');
+            setTimeout(() => { bar.style.width = '100%'; }, 200);
+            
+            setTimeout(() => {
+                const preloader = document.getElementById('preloader');
+                preloader.style.opacity = '0';
+                setTimeout(() => preloader.style.display = 'none', 500);
+            }, 1000);
+        });
+
+        // 3. Floating Navbar Background
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.firstElementChild.classList.add('bg-sync-black/90', 'shadow-neon-cyan');
+                navbar.firstElementChild.classList.remove('bg-sync-black/60');
+            } else {
+                navbar.firstElementChild.classList.remove('bg-sync-black/90', 'shadow-neon-cyan');
+                navbar.firstElementChild.classList.add('bg-sync-black/60');
+            }
+        });
+
+        // 4. Mobile Menu
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            mobileMenu.classList.toggle('flex');
+            const icon = mobileBtn.querySelector('i');
+            icon.classList.toggle('fa-bars-staggered');
+            icon.classList.toggle('fa-xmark');
+        });
+
+        // 5. Fade-Up Observer
+        const fadeElements = document.querySelectorAll('.fade-up');
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        fadeElements.forEach(el => scrollObserver.observe(el));
+
+        // 6. Interactive Architecture Logic
+        function showArch(id) {
+            document.querySelectorAll('.arch-node').forEach(n => n.classList.remove('active'));
+            document.querySelectorAll('.arch-content').forEach(c => c.classList.remove('active'));
+            
+            event.currentTarget.classList.add('active');
+            document.getElementById(`arch-${id}`).classList.add('active');
+        }
+
+        // 7. Animated Counters
+        const counters = document.querySelectorAll('.counter');
+        const speed = 100; 
+
+        const counterObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counter = entry.target;
+                    const updateCount = () => {
+                        const target = +counter.getAttribute('data-target');
+                        const count = +counter.innerText;
+                        const inc = target / speed;
+
+                        if (count < target) {
+                            counter.innerText = Math.ceil(count + inc);
+                            setTimeout(updateCount, 20);
+                        } else {
+                            counter.innerText = target;
+                        }
+                    };
+                    updateCount();
+                    observer.unobserve(counter);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        counters.forEach(counter => counterObserver.observe(counter));
+
+        // 8. Timeline Scroll Logic
+        const timelineNodes = document.querySelectorAll('.v-node');
+        const timelineProgress = document.getElementById('timeline-progress');
+        
+        window.addEventListener('scroll', () => {
+            let windowHeight = window.innerHeight;
+            
+            timelineNodes.forEach((node, index) => {
+                let rect = node.getBoundingClientRect();
+                if (rect.top < windowHeight * 0.7) {
+                    node.classList.add('active');
+                } else {
+                    node.classList.remove('active');
+                }
+            });
+
+            if(timelineNodes.length > 0) {
+                let firstNode = timelineNodes[0].getBoundingClientRect().top;
+                let lastNode = timelineNodes[timelineNodes.length-1].getBoundingClientRect().top;
+                
+                if(firstNode < windowHeight * 0.7) {
+                    let progress = ((windowHeight * 0.7) - firstNode) / (lastNode - firstNode) * 100;
+                    progress = Math.max(0, Math.min(100, progress));
+                    timelineProgress.style.height = `${progress}%`;
+                } else {
+                    timelineProgress.style.height = `0%`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
